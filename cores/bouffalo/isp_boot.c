@@ -3,10 +3,11 @@
  * a power-on reset. HBN_RSV2 retains the request across software resets. The uploader warm reset
  * leaves it set, so firmware startup clears it to prevent later software resets from reentering
  * ROM. The sequence follows bl_sys_reset_por(), omitting reset-reason recording because its libsys
- * object pulls in low-power parameters and the entire Wi-Fi link group. For the same reason the
- * link recipe wraps bl_sys_reset_por() so that SDK callers such as the OTA engine get the version
- * below: with SDK v2.3.39 the Wi-Fi objects carry SYSINIT records, so linking libsys's copy would
- * start Wi-Fi in every OTA sketch. A wrap rather than a second definition keeps sketches that use
+ * object pulls in low-power parameters and, with packages before libs 0.14.0 (SDK v2.3.40), the
+ * entire Wi-Fi link group. For the same reason the link recipe wraps bl_sys_reset_por() so that SDK
+ * callers such as the OTA engine get the version below: with libs 0.13.0 (SDK v2.3.39) the Wi-Fi
+ * objects carry SYSINIT records, so linking libsys's copy would start Wi-Fi in every OTA sketch.
+ * A wrap rather than a second definition keeps sketches that use
  * other functions of that libsys object linkable. Keep this code in C: core_rv32.h, included by
  * bl616cl_hbn.h, cannot compile as C++.
  */

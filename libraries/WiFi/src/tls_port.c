@@ -22,7 +22,8 @@
 /*
  * Minimum free OCRAM for a new connection. mbedTLS calloc uses OCRAM before WRAM; measured
  * handshake peak is about 43-52 KiB and steady usage about 38 KiB. FreeRTOS pvPortMalloc uses only
- * OCRAM and aborts on failure. Reject below this threshold to retain about 4 KiB or more after the
+ * OCRAM and aborts on failure before libs 0.14.0; from 0.14.0 it falls back to WRAM, which the Wi-Fi
+ * driver allocates from. Reject below this threshold to retain about 4 KiB or more after the
  * handshake peak.
  */
 #define TLS_OCRAM_MIN (56 * 1024)
