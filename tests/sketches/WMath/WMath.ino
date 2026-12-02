@@ -1,6 +1,11 @@
 // Check repeatable randomSeed sequences and random(n) in [0,n), random(a,b) in [a,b).
 // Match official boundary behavior: zero upper bound returns zero; an empty interval returns its lower bound. Print "WMATH <failures> <sample>" each second; zero means pass.
+// A seed must keep the sequence earlier packages gave (libs 0.12.0/0.13.0 seeded the SDK libc LCG
+// x = x * 1103515245 + 12345 mod 2^31), and only Arduino random(n) and random(a, b) may advance it:
+// the zero-argument libc ::random(), which lwIP, Wi-Fi and BLE share, a zero seed, a zero bound and
+// an empty interval must not.
 static int failures;
+static const long SEED42[8] = {27, 264, 753, 806, 735, 532, 333, 266};
 
 /**
  * @brief Count and report a failed sketch expectation.
@@ -21,6 +26,7 @@ static void check()
     randomSeed(42);
     for (int i = 0; i < 8; i++) {
         first[i] = random(1000);
+        expect(first[i] == SEED42[i]);
     }
     randomSeed(42);
     for (int i = 0; i < 8; i++) {
@@ -31,6 +37,25 @@ static void check()
         varied = varied || first[i] != first[0];
     }
     expect(varied);
+    randomSeed(42);
+    expect(random(1000) == SEED42[0]);
+    randomSeed(0);
+    (void)random(0);
+    (void)random(7, 7);
+    (void)::random();
+    expect(random(1000) == SEED42[1]);
+    long other[8];
+    bool differs = false;
+    randomSeed(4242);
+    for (int i = 0; i < 8; i++) {
+        other[i] = random(1000);
+        differs = differs || other[i] != SEED42[i];
+    }
+    expect(differs);
+    randomSeed(4242);
+    for (int i = 0; i < 8; i++) {
+        expect(random(1000) == other[i]);
+    }
     for (int i = 0; i < 1000; i++) {
         long a = random(10);
         long b = random(-5, 5);
