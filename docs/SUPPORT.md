@@ -28,6 +28,24 @@ that calls the SDK system functions in libsys (`bl_sys_rstinfo_*`, `bl_sys_reset
 also links part of the Wi-Fi startup through the SDK low-power code and stopped before
 `setup()`; this use is unsupported with libs 0.13.0.
 
+The Core source also builds against the unreleased libs 0.14.0 candidate (bouffalo_sdk v2.3.40,
+flash tools 0.3.1). On the Ai-M64P-32S-Kit it was retested for the same scope as 0.13.0 plus
+physical power removal, Wi-Fi and TLS with little free memory, and BLE beside Wi-Fi; IPv6, USB
+and UNO R4 WiFi were not retested. PWM passed 170 of 171 checks; the failure was again the 1
+MHz check. Wi-Fi still starts before `setup()`. The libsys reset functions work in a sketch
+without Wi-Fi: `bl_sys_rstinfo_get()` returned 0 after EN reset and after power-on and 4 after
+`bl_sys_reset_system()`. Until `randomSeed()` is called with a nonzero seed, Arduino
+`random(max)` and `random(min, max)` take values from the SDK libc `random()`, which in this
+package reads the hardware TRNG with interrupts masked, about 21 µs per call, and falls back to
+a software generator only if the read fails. After a nonzero seed they return the same sequence
+for that seed as with libs 0.12.0 and 0.13.0. `randomSeed()` does not affect the zero-argument
+libc `random()`. With A2 floating the steady-input noise was higher than with libs 0.13.0
+(median about 0.8 LSB against 0.5 LSB; 1 of 13 runs reached 1.01 LSB, above the 1 LSB limit).
+The ADC driver code is unchanged; this may be test variation, cause not determined. The first
+SNTP sync succeeded only 30 s or more after connecting in 6 of 20 boots and timed out in 1,
+against 1 and 1 of 20 with libs 0.13.0. With 20 boots each this neither confirms nor rules out
+a regression; the cause is not determined.
+
 `supported` describes the verified installation/build contract. Firmware features
 remain `experimental` even when the listed hardware scenario passed. `unimplemented`
 means unavailable; compilation or a compatibility placeholder does not change that.
